@@ -16,8 +16,8 @@
 
 /* 顶栏与状态栏增强 */
 header {
-  left: calc(154px + env(safe-area-inset-left));
-  top: calc(14px + env(safe-area-inset-top));
+  left: calc(var(--edge) + env(safe-area-inset-left));
+  top: calc(var(--edge) + env(safe-area-inset-top));
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -126,145 +126,111 @@ header {
   transition: transform 0.14s ease, background 0.18s ease, color 0.18s ease;
 }
 
-/* 左侧工具栏（4个工具：戳、捏、压、剥） */
+/* 玩法 HUD */
+:root {
+  --edge: 18px;
+  --tool-size: 54px;
+  --tile: 56px;
+  --strip-pad: 7px;
+  --strip-base: calc(14px + env(safe-area-inset-bottom));
+  --strip-height: calc(var(--tile) + 2 * var(--strip-pad) + 2px);
+  --utility: 40px;
+  --hud-shadow: 0 3px 0 #dfc8e1, 0 7px 15px #7440681a;
+}
+#topright {
+  top: calc(var(--edge) + env(safe-area-inset-top));
+  right: calc(var(--edge) + env(safe-area-inset-right));
+  z-index: 10;
+}
+#topright button {
+  height: var(--utility);
+  min-width: var(--utility);
+  box-shadow: var(--hud-shadow);
+  background: #fffbffed;
+}
+#topright button:active, #btnDiy:active { transform: translateY(2px); box-shadow: none; }
+#sound[aria-pressed=false] { color: #9d8ba5; }
+.title-row { max-width: calc(100vw - 240px - env(safe-area-inset-left) - env(safe-area-inset-right)); min-height: var(--utility); }
+#toyTitle { font-size: 21px; letter-spacing: .6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; cursor: pointer; }
+#tempBadge { flex: none; }
 #tools {
-  left: calc(18px + env(safe-area-inset-left));
-  gap: 8px;
-  padding: 8px;
-  border-radius: 26px;
-  z-index: 8;
-}
-
-#tools button {
-  width: 60px;
-  height: 58px;
-  border-radius: 18px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-#tools button .ico {
-  width: 22px;
-  height: 22px;
-}
-
-#tools button.on {
-  background: var(--pill-strong);
-  color: var(--accent);
-  box-shadow: var(--shadow-active);
-}
-
-/* 右侧感官升级栏（冷藏 / 托盘 / 贴耳ASMR / DIY / 录制） */
-#rightRail {
   position: fixed;
-  right: calc(18px + env(safe-area-inset-right));
-  top: 50%;
+  left: calc(var(--edge) + env(safe-area-inset-left));
+  top: 47%;
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 8px;
-  border-radius: 26px;
+  gap: 10px;
   z-index: 8;
 }
-
-#rightRail button {
-  width: 64px;
-  height: 58px;
-  border-radius: 18px;
-  background: transparent;
+#tools button {
+  position: relative;
+  width: var(--tool-size);
+  height: var(--tool-size);
+  padding: 0;
+  border-radius: 33%;
+  border: 2px solid #fff;
+  background: linear-gradient(#fff, #fff4fa);
+  box-shadow: var(--hud-shadow);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 2px;
+  line-height: 1;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
+  transition: transform .16s ease-out, box-shadow .16s ease-out;
+}
+#tools button i { width: 54%; aspect-ratio: 1; }
+#tools svg { display: block; width: 100%; height: 100%; stroke: #684257; stroke-width: 1.9; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+#tools button.on {
+  color: #92274e;
+  background: linear-gradient(#fff1f5, #ffb8cf);
+  box-shadow: 0 0 0 2px #f478a0, 0 5px 0 #dc628c, 0 9px 18px #dc628c40;
+  transform: translateX(4px);
+}
+#tools button:active { transform: translateY(2px) scale(.95); }
+#rightRail {
+  position: fixed;
+  inset: calc(var(--edge) + env(safe-area-inset-top) + var(--utility) + 12px) calc(var(--edge) + env(safe-area-inset-right)) auto auto;
+  margin: 0;
+  width: min(228px, 90vw);
+  padding: 7px;
+  border-radius: 22px;
+  background: #fffafff5;
   color: var(--ink);
-  transition: transform 0.14s ease, background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+  box-shadow: 0 12px 35px #5430562b;
 }
-
-#rightRail button .ico {
-  width: 21px;
-  height: 21px;
+#rightRail:not(:popover-open) { display: none; }
+body:has(#rightRail:popover-open) #tune { color: #bc3869; background: #ffdfec; }
+#rightRail button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 46px;
+  padding: 0 10px;
+  gap: 9px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 15px;
 }
-
-#rightRail button.on {
-  background: var(--pill-strong);
-  color: var(--accent);
-  box-shadow: var(--shadow-active);
+#rightRail b { margin-left: auto; font-size: 12px; color: #79578b; background: #f1e9f7; padding: 4px 9px; border-radius: 14px; }
+#rightRail .on b { background: #d6f5ee; color: #237463; }
+#rightRail .ice-on b { background: #def1ff; color: #216fa6; }
+#rightRail .warm-on b { background: #ffe8cf; color: #a4521c; }
+@media (hover: hover) {
+  #rightRail button:hover { background: #faeaf3; }
+  #tools button:not(.on):hover { transform: translateX(3px); }
+  #toyStrip button:hover { border-color: #ffbed6; }
 }
+:is(#tools,#topright,#bottom,#rightRail) button:focus-visible { outline: 3px solid #8550aa; outline-offset: 3px; }
+body:has(#diyDrawer.open) :is(#bottom,#tools,#hintTool,#hint,#hintHold) { display: none; }
 
-#rightRail button.ice-on {
-  background: #eff8ff;
-  color: var(--ice);
-  box-shadow: 0 6px 18px rgba(50, 136, 214, 0.25);
-}
-
-#rightRail button.warm-on {
-  background: #fff5ec;
-  color: var(--warm);
-  box-shadow: 0 6px 18px rgba(217, 107, 39, 0.22);
-}
-
-#rightRail button.rec-on {
-  background: #ffe9ee;
-  color: #d9264d;
-  box-shadow: 0 6px 18px rgba(217, 38, 77, 0.28);
-  animation: recPulse 1.3s ease-in-out infinite;
-}
-
-@keyframes recPulse {
-  0%, 100% { box-shadow: 0 4px 14px rgba(217, 38, 77, 0.22); }
-  50% { box-shadow: 0 4px 22px rgba(217, 38, 77, 0.5); }
-}
-
-body:not(.playing) :is(#rightRail, #diyDrawer, #frostOverlay, #recPill),
+body:not(.playing) :is(#rightRail, #diyDrawer, #frostOverlay),
 body.clean :is(#rightRail, #diyDrawer) {
   display: none !important;
-}
-
-/* 录制计时浮标（纯净画面下也保留低调角标，点击可停止） */
-#recPill {
-  position: fixed;
-  top: calc(16px + env(safe-area-inset-top));
-  left: 50%;
-  transform: translateX(-50%);
-  display: none;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: rgba(217, 38, 77, 0.92);
-  color: #fff;
-  font-size: 13px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  box-shadow: 0 8px 24px rgba(217, 38, 77, 0.35);
-  z-index: 30;
-  cursor: pointer;
-}
-
-#recPill.on {
-  display: inline-flex;
-}
-
-#recPill .dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #fff;
-  animation: blinkDot 1s steps(2, start) infinite;
-}
-
-@keyframes blinkDot {
-  to { opacity: 0.25; }
 }
 
 /* 冷藏寒霜微光层 */
@@ -580,108 +546,7 @@ body.clean :is(#rightRail, #diyDrawer) {
   color: #1762a8;
 }
 
-/* ───────────────────────── iPad Air 7 (11寸: 820×1180 竖屏 / 1180×820 横屏) 专属适配 ───────────────────────── */
-@media (min-width: 641px) and (max-width: 1366px) {
-  #back {
-    left: calc(18px + env(safe-area-inset-left));
-    top: calc(16px + env(safe-area-inset-top));
-    height: 42px;
-    padding: 0 16px;
-    font-size: 14px;
-  }
-  #topright {
-    right: calc(18px + env(safe-area-inset-right));
-    top: calc(16px + env(safe-area-inset-top));
-    gap: 10px;
-  }
-  #topright .pillbtn { height: 42px; padding: 0 16px; font-size: 14px; }
-  #topright .icon { width: 42px; height: 42px; }
-  header {
-    left: calc(156px + env(safe-area-inset-left));
-    top: calc(14px + env(safe-area-inset-top));
-  }
-  header h1 { font-size: 22px; }
-  #tools button { width: 66px; height: 64px; font-size: 13px; }
-  #rightRail button { width: 68px; height: 62px; font-size: 12px; }
-  #bottom { bottom: calc(18px + env(safe-area-inset-bottom)); }
-  .grid, .grid.big {
-    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
-    gap: 16px;
-  }
-}
-
-/* iPad 竖屏：双栏稍微下移避开中间托盘 */
-@media (min-width: 641px) and (max-width: 960px) and (orientation: portrait) {
-  #tools, #rightRail {
-    top: auto;
-    bottom: calc(28px + env(safe-area-inset-bottom));
-    transform: none;
-  }
-  #bottom {
-    bottom: calc(28px + env(safe-area-inset-bottom));
-  }
-}
-
-/* ───────────────────────── 手机竖屏专属适配 (<= 640px) ───────────────────────── */
 @media (max-width: 640px) {
-  header {
-    left: 0;
-    right: 0;
-    align-items: center;
-    top: calc(54px + env(safe-area-inset-top));
-  }
-  .title-row {
-    justify-content: center;
-    gap: 8px;
-  }
-  #tools {
-    left: 50%;
-    bottom: calc(12px + env(safe-area-inset-bottom));
-    transform: translateX(-50%);
-    flex-direction: row;
-    gap: 5px;
-    padding: 5px;
-    border-radius: 22px;
-  }
-  #tools button {
-    width: 64px;
-    height: 54px;
-    border-radius: 16px;
-    font-size: 11px;
-  }
-  #rightRail {
-    top: auto;
-    right: auto;
-    left: 50%;
-    bottom: calc(80px + env(safe-area-inset-bottom));
-    transform: translateX(-50%);
-    flex-direction: row;
-    gap: 4px;
-    padding: 4px 6px;
-    border-radius: 999px;
-    max-width: calc(100vw - 20px);
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  #rightRail::-webkit-scrollbar { display: none; }
-  #rightRail button {
-    width: auto;
-    min-width: 56px;
-    height: 36px;
-    padding: 0 10px;
-    flex-direction: row;
-    border-radius: 999px;
-    gap: 4px;
-    font-size: 11px;
-    white-space: nowrap;
-  }
-  #rightRail button .ico { width: 15px; height: 15px; }
-  #bottom {
-    bottom: calc(128px + env(safe-area-inset-bottom));
-  }
-  #toast {
-    bottom: calc(134px + env(safe-area-inset-bottom));
-  }
   .hero-diy {
     flex-direction: column;
     align-items: flex-start;
@@ -706,4 +571,110 @@ body.clean :is(#rightRail, #diyDrawer) {
   #diyDrawer.open {
     transform: translateY(0);
   }
+}
+
+#toyStrip {
+  position:fixed; z-index:9; left:50%; transform:translateX(-50%);
+  bottom:var(--strip-base); width:min(712px, 100vw - 2 * var(--edge) - env(safe-area-inset-left) - env(safe-area-inset-right));
+  display:flex; gap:8px; padding:var(--strip-pad); border-radius:24px;
+  overflow-x:auto; overscroll-behavior-x:none; touch-action:none; user-select:none;
+  scrollbar-width:none; cursor:grab;
+}
+#toyStrip::-webkit-scrollbar {display:none}
+body:not(.playing) #toyStrip, body.clean #toyStrip, body:has(#diyDrawer.open) #toyStrip {display:none}
+#toyStrip button {
+  translate:var(--pull,0px) 0; flex:0 0 var(--tile); height:var(--tile); border-radius:18px; padding:0;
+  background:#fff9fb center/cover no-repeat; border:2px solid transparent;
+  font-size:26px; transition:box-shadow .15s, transform .15s;
+}
+#toyStrip button[aria-pressed=true] {
+  border-color:white; box-shadow:0 0 0 2px #ed7298,0 3px 7px #ed72984d;
+  transform:translateY(-1px);
+}
+#toyStrip button:focus-visible {outline:2px solid #8464ce;outline-offset:2px}
+#toyStrip.dragging, #toyStrip.dragging button {cursor:grabbing}
+
+#bottom {
+  bottom: calc(var(--strip-base) + var(--strip-height) + 10px);
+  flex-direction: row;
+  justify-content: center;
+  gap: 10px;
+}
+#toast {
+  bottom: calc(var(--strip-base) + var(--strip-height) + 64px);
+  max-width: calc(100vw - 32px);
+  white-space: normal;
+  text-align: center;
+}
+#feel { padding: 3px; background: #fffaffd9; box-shadow: var(--hud-shadow); }
+#feel button { height: 32px; padding: 0 14px; font-weight: 600; font-size: 12px; }
+#feel button.on { color: #fff; background: linear-gradient(#f787ac,#e45687); box-shadow: inset 0 1px 1px #ffffff80, 0 2px 4px #b93d6b30; }
+#btnDiy {
+  height: 40px;
+  padding: 0 15px;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  border-radius: 22px;
+  background: linear-gradient(#fff7d5,#ffd58c);
+  border: 2px solid #fffbec;
+  box-shadow: 0 3px 0 #e6ac76, 0 7px 15px #7440681a;
+  color: #864426;
+  font-size: 13px;
+  font-weight: 700;
+}
+#btnDiy .ico { fill: #fff; stroke-width: 1.6; }
+#toyStrip { background: #fffbffe0; box-shadow: var(--hud-shadow); }
+#toyStrip button { position: relative; background-color: #f7eafa; box-shadow: inset 0 2px 5px #75426d14; }
+#toyStrip button:nth-child(3n+1) { background-color: #ffebef; }
+#toyStrip button:nth-child(3n+2) { background-color: #fff1dc; }
+#toyStrip button[aria-pressed=true]::after {
+  content: '';
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #df467a center/11px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6l3 3 5-6' fill='none' stroke='white' stroke-linecap='round' stroke-width='2'/%3E%3C/svg%3E");
+}
+@media (max-width: 640px), (max-height: 580px) {
+  :root {
+    --edge: 10px;
+    --tool-size: 44px;
+    --tile: 46px;
+    --strip-pad: 5px;
+    --strip-base: calc(9px + env(safe-area-inset-bottom));
+    --utility: 36px;
+  }
+  #hint { top: min(70%, calc(100% - 176px - env(safe-area-inset-bottom))); }
+  #tools { gap: 8px; top: 46%; }
+  #tools button { font-size: 10px; }
+  #reset span { display: none; }
+  #reset, #sound, #tune { width: var(--utility); padding: 0; }
+  #topright, .title-row { gap: 5px; }
+  .title-row { max-width: calc(100vw - 146px - env(safe-area-inset-left) - env(safe-area-inset-right)); }
+  #toyTitle { font-size: 16px; letter-spacing: 0; }
+  #tempBadge { font-size: 10px; padding: 3px 5px; }
+  #crackHud { padding: 3px 8px; font-size: 10px; }
+  #toyStrip { gap: 6px; border-radius: 18px; }
+  #toyStrip button { border-radius: 13px; font-size: 22px; }
+  #bottom { gap: 7px; }
+  #feel button { height: 29px; padding: 0 10px; font-size: 11px; }
+  #btnDiy { height: 37px; padding: 0 10px; font-size: 12px; }
+}
+@media (max-height: 450px) {
+  :root { --tile: 38px; --strip-pad: 4px; }
+  #hint { top: 48%; transform: scale(.8); }
+  #tools { top: 51%; gap: 6px; }
+  #tools button { height: clamp(30px, 10vh, 40px); width: 40px; border-radius: 13px; }
+  #tools button i { width: min(7vh, 28px); }
+  #tools button span { position: absolute; clip-path: inset(50%); }
+  #toyStrip { width: min(712px, 100vw - 144px - env(safe-area-inset-left) - env(safe-area-inset-right)); }
+  #bottom { bottom: calc(var(--strip-base) + var(--strip-height) + 7px); }
+  #feel button { height: 24px; padding: 0 8px; }
+  #btnDiy { height: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #tools button, #toyStrip button, #feel button { transition: none; }
 }

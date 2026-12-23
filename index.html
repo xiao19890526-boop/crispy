@@ -19,7 +19,7 @@
   canvas#stage { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
   .glass { background:var(--pill); border:1px solid var(--line); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
            box-shadow:0 8px 28px rgba(150,110,170,.16); }
-  header { position:fixed; left:112px; top:14px; pointer-events:none; }
+  header { position:fixed; pointer-events:none; }
   header h1 { margin:0; font-size:24px; letter-spacing:2px; font-weight:800; }
   header p { margin:4px 0 0; font-size:13px; opacity:.7; }
   #topright { position:fixed; right:16px; top:16px; display:flex; gap:8px; align-items:center; }
@@ -27,11 +27,16 @@
   .pillbtn { height:38px; padding:0 14px; border-radius:999px; font-size:13px; }
   .pillbtn.off { opacity:.6; }
   .icon { width:38px; height:38px; border-radius:50%; font-size:17px; }
-  #tools { position:fixed; left:16px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:10px;
-           padding:8px; border-radius:26px; }
-  #tools button { width:58px; height:58px; border-radius:20px; background:transparent; font-size:12px; line-height:1.25; transition:.18s; }
-  #tools button i { display:block; font-style:normal; font-size:22px; }
-  #tools button.on, .seg button.on { background:#fff; box-shadow:0 4px 14px rgba(255,120,160,.28); color:#e0527a; }
+  #tools button i { display:block; font-style:normal; line-height:1.1; }
+  @media (prefers-reduced-motion:no-preference) {
+    #tools button.on i { animation:tapHand .32s ease-out; }
+    #tools [data-tool="pinch"].on i { animation-name:pinchHand; }
+    #tools [data-tool="palm"].on i { animation-name:pressHand; }
+    @keyframes tapHand { 40% { transform:translateY(4px) } }
+    @keyframes pinchHand { 45% { transform:rotate(-12deg) scaleY(.75) } }
+    @keyframes pressHand { 50% { transform:translateY(3px) scale(1.15,.8) } }
+  }
+  .seg button.on { background:#fff; box-shadow:0 4px 14px rgba(255,120,160,.28); color:#e0527a; }
   #bottom { position:fixed; left:0; right:0; bottom:16px; display:flex; flex-direction:column; align-items:center; gap:10px; pointer-events:none; }
   #bottom > * { pointer-events:auto; }
   .seg { display:flex; gap:4px; padding:5px; border-radius:999px; }
@@ -53,15 +58,14 @@
   .card b { margin-top:10px; font-size:15px; }
   .card small { margin-top:3px; font-size:12px; opacity:.65; }
   .card.soon { opacity:.5; }
-  #back { position:fixed; left:16px; top:16px; }
-  body:not(.playing) :is(header, #topright, #tools, #bottom, #back, canvas#stage) { display:none; }
+  body:not(.playing) :is(header, #topright, #tools, #bottom, canvas#stage) { display:none; }
   body.playing #home { display:none; }
   header h1 { pointer-events:auto; }
-  body.clean :is(header, #topright, #tools, #bottom, #back) { display:none; }
-  #cleanExit { position:fixed; left:0; top:0; width:84px; height:84px; display:none; background:transparent; z-index:20; }
+  body.clean :is(header, #topright, #tools, #bottom) { display:none; }
+  #cleanExit { position:fixed; left:var(--edge); top:calc(var(--edge) + env(safe-area-inset-top)); width:40px; height:40px; display:none; background:#fff9; border-radius:50%; opacity:.65; z-index:20; }
   body.clean.playing #cleanExit { display:block; }
   /* 操作提示：一只半透明的小手演示动作，不写字；只在头几次出现，做过这个动作以后就不再出现 */
-  #hint { position:fixed; left:50%; top:85%; width:200px; height:90px; margin:-45px 0 0 -100px; transform:scale(1.3); pointer-events:none; opacity:0; transition:opacity .5s; z-index:5; }
+  #hint { position:fixed; left:50%; top:min(74%, calc(100% - 212px - env(safe-area-inset-bottom))); width:200px; height:90px; margin:-45px 0 0 -100px; transform:scale(1.3); pointer-events:none; opacity:0; transition:opacity .5s; z-index:5; }
   #hint.on { opacity:1; }
   #hint svg { position:absolute; inset:0; width:100%; height:100%; }
   #hint i { position:absolute; left:0; top:0; font-style:normal; font-size:38px; line-height:1; opacity:.82;
@@ -80,17 +84,8 @@
   #hintTool i { position:absolute; left:-19px; top:-19px; font-style:normal; font-size:38px; line-height:1; opacity:.82; }
   body.clean :is(#hint, #hintHold, #hintTool), body:not(.playing) :is(#hint, #hintHold, #hintTool) { display:none; }
   #err { position:fixed; inset:0; display:none; align-items:center; justify-content:center; padding:30px; text-align:center; font-size:15px; }
-  /* 手机版：顶上一行是 返回 / 重置 / 声音，标题在第二行居中；工具栏横着放在底部，手感栏在它上面 */
   @media (max-width:640px) {
-    #back { left:calc(10px + env(safe-area-inset-left)); top:calc(10px + env(safe-area-inset-top)); }
-    #topright { right:calc(10px + env(safe-area-inset-right)); top:calc(10px + env(safe-area-inset-top)); gap:6px; }
-    header { left:0; right:0; top:calc(58px + env(safe-area-inset-top)); text-align:center; }
-    header h1 { font-size:19px; } header p { display:none; }
-    #tools { top:auto; left:50%; bottom:calc(14px + env(safe-area-inset-bottom)); transform:translateX(-50%); flex-direction:row; gap:6px; padding:6px; border-radius:24px; }
-    #tools button { width:74px; height:60px; }
-    #bottom { bottom:calc(94px + env(safe-area-inset-bottom)); }
-    .seg button { padding:8px 14px; }
-    #hint { top:75%; transform:none; }
+    #hint { transform:none; }
     #home { padding:calc(34px + env(safe-area-inset-top)) 14px calc(30px + env(safe-area-inset-bottom)); }
     #home h1 { font-size:30px; margin-bottom:22px; }
     .grid, .grid.big { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
@@ -105,12 +100,7 @@
 <div id="snapRipple" aria-hidden="true"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<button id="back" class="pillbtn glass">
-  <svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
-  <span>全部捏捏</span>
-</button>
-<button id="cleanExit" aria-label="显示按钮"></button>
-<button id="recPill" title="点击停止录制"><span class="dot"></span><span id="recTime">00:00</span> 停止</button>
+<button id="cleanExit" aria-label="显示按钮"><svg class="ico" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></svg></button>
 
 <header>
   <div class="title-row">
@@ -128,54 +118,57 @@
 <div id="hintTool"><svg fill="none" stroke="#5b4660" stroke-opacity=".5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path/></svg><i>👇</i></div>
 
 <div id="topright">
-  <button id="reset" class="pillbtn glass" title="把这只捏捏恢复成全新的">
+  <button id="reset" aria-label="重置" class="pillbtn glass" title="把这只捏捏恢复成全新的">
     <svg class="ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
     <span>重置</span>
   </button>
-  <button id="sound" class="icon glass" title="声音" aria-label="切换声音">
+  <button id="sound" aria-pressed="true" class="icon glass" title="声音" aria-label="切换声音">
     <svg class="ico" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.8 5.2a9.5 9.5 0 0 1 0 13.6"/></svg>
+  </button>
+  <button id="tune" class="icon glass" aria-label="玩法设置" title="玩法设置" popovertarget="rightRail">
+    <svg class="ico" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg>
   </button>
 </div>
 
-<div id="tools" class="glass">
-  <button data-tool="poke" class="on">
-    <svg class="ico" viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M9 12V7a1.5 1.5 0 0 1 3 0"/><path d="M12 9a1.5 1.5 0 0 1 3 0v3"/><path d="M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a5.5 5.5 0 0 1-5-3.2L4.6 15a1.4 1.4 0 0 1 2.2-1.6L9 15"/></svg>
+<div id="tools" role="group" aria-label="手势">
+  <button data-tool="poke" class="on" aria-pressed="true">
+    <i aria-hidden="true"><svg viewBox="0 0 32 32"><path fill="#ff9abb" d="M3 25Q4 15 11 18Q16 23 21 18Q28 15 29 25C29 31 3 31 3 25Z"/>
+      <path fill="#ffdeb5" d="M10 3h11l3 5v5a3 3 0 0 1-6 0v6a3 3 0 0 1-6 0V12L9 13Q4 10 10 3Z"/>
+      <path d="M5 11l2 3m20-3-1 3M9 24h2m10 0h2"/></svg></i>
     <span>戳</span>
   </button>
-  <button data-tool="pinch">
-    <svg class="ico" viewBox="0 0 24 24"><path d="M7 5l4 5-4 5"/><path d="M17 5l-4 5 4 5"/><circle cx="12" cy="10" r="1.5" fill="currentColor" stroke="none"/></svg>
+  <button data-tool="pinch" aria-pressed="false">
+    <i aria-hidden="true"><svg viewBox="0 0 32 32"><path fill="#baabff" d="M10 13C5 1 27 1 22 13Q20 16 23 22C28 32 4 32 9 22Q12 16 10 13Z"/>
+      <path fill="#ffdeb5" d="M2 10l9 3c5 2 3 9-2 8l-7-2M30 10l-9 3c-5 2-3 9 2 8l7-2"/>
+      <path d="M5 5l2 3m20-3-2 3M13 24h1m4 0h1"/></svg></i>
     <span>捏</span>
   </button>
-  <button data-tool="palm">
-    <svg class="ico" viewBox="0 0 24 24"><path d="M4 16h16"/><path d="M12 4v9"/><path d="M8.5 9.5L12 13l3.5-3.5"/><path d="M6 19h12"/></svg>
+  <button data-tool="palm" aria-pressed="false">
+    <i aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="2" y="21" width="28" height="8" rx="4" fill="#87decf"/>
+      <path fill="#ffdeb5" d="M7 18L3 12Q2 8 6 9l4 3V6a2 2 0 0 1 4 0v4-6a2 2 0 0 1 4 0v6-5a2 2 0 0 1 4 0v6-3a2 2 0 0 1 4 0v6l-2 4Z"/>
+      <path d="M3 16v2m26-2v2M12 25h1m6 0h1"/></svg></i>
     <span>压</span>
   </button>
-  <button data-tool="peel">
-    <svg class="ico" viewBox="0 0 24 24"><path d="M4 18c4-1 7-4 8-8 1-4 4-6 8-6"/><path d="M12 10l3.5-1.5L14 12"/><path d="M6 20h12"/></svg>
+  <button data-tool="peel" aria-pressed="false">
+    <i aria-hidden="true"><svg viewBox="0 0 32 32"><path fill="#ffc881" d="M3 24C3 8 25 5 29 24Q28 29 16 29T3 24Z"/>
+      <path fill="#fff5e2" d="M5 17Q9 6 18 5L16 9l5-1Q19 18 5 17Z"/>
+      <path d="M20 14l-5 5 3 2-4 4M24 3v6m-3-3h6"/></svg></i>
     <span>剥壳</span>
   </button>
 </div>
 
-<div id="rightRail" class="glass">
+<div id="rightRail" class="glass" popover="auto" role="group" aria-label="玩法设置">
   <button id="btnTemp" title="切换冷藏 / 室温 / 捂热">
     <svg class="ico" viewBox="0 0 24 24"><path d="M12 2v20"/><path d="M4.93 7l14.14 10"/><path d="M19.07 7L4.93 17"/><path d="M9 4l3 2 3-2"/><path d="M9 20l3-2 3 2"/></svg>
-    <span id="btnTempLabel">冷藏</span>
+    <span>温度</span><b id="btnTempLabel">室温</b>
   </button>
   <button id="btnTray" title="切换托盘材质与碰撞音色">
     <svg class="ico" viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="9" ry="4"/><path d="M3 14v2c0 2.2 4 4 9 4s9-1.8 9-4v-2"/></svg>
-    <span id="btnTrayLabel">陶瓷盘</span>
+    <span>托盘</span><b id="btnTrayLabel">陶瓷盘</b>
   </button>
-  <button id="btnAsmr" class="on" title="贴耳立体声 ASMR 模式">
+  <button id="btnAsmr" class="on" aria-pressed="true" title="贴耳立体声 ASMR 模式">
     <svg class="ico" viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="2" y="13" width="4" height="7" rx="2"/><rect x="18" y="13" width="4" height="7" rx="2"/></svg>
-    <span>ASMR</span>
-  </button>
-  <button id="btnDiy" title="DIY 淋蜡工坊">
-    <svg class="ico" viewBox="0 0 24 24"><path d="M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2L12 3z"/><path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16z"/></svg>
-    <span>淋蜡</span>
-  </button>
-  <button id="btnRec" title="录制 ASMR 解压视频">
-    <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor" stroke="none"/></svg>
-    <span>录制</span>
+    <span>贴耳音效</span><b id="asmrState">开启</b>
   </button>
 </div>
 
@@ -257,11 +250,15 @@
 </aside>
 
 <div id="bottom">
-  <div id="feel" class="seg glass">
-    <button data-feel="bouncy" class="on">Q弹硅胶</button>
-    <button data-feel="slow">奶油感</button>
-    <button data-feel="water">水感</button>
+  <div id="feel" class="seg glass" role="group" aria-label="手感">
+    <button data-feel="bouncy" aria-pressed="true" class="on">Q弹硅胶</button>
+    <button data-feel="slow" aria-pressed="false">奶油感</button>
+    <button data-feel="water" aria-pressed="false">水感</button>
   </div>
+  <button id="btnDiy" aria-label="淋蜡工坊" title="DIY 淋蜡工坊">
+    <svg class="ico" viewBox="0 0 24 24"><path d="M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2L12 3z"/><path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16z"/></svg>
+    <span>淋蜡</span>
+  </button>
 </div>
 <div id="home">
   <h1>脆皮捏捏 Pro</h1>
@@ -354,7 +351,6 @@ import {
   peachShape, peachShellGrad, makePeachTex,
   DIY_DEFAULTS, makeCustomClayTex
 } from './js/tray-and-toys.js';
-import { createRecorder } from './js/recorder.js';
 
 /* ───────────────────────── 配置 ───────────────────────── */
 // 手感预设：全部用“弹簧常数”表达，与帧率无关
@@ -1165,21 +1161,27 @@ canvas.addEventListener('pointerup', onUp);
 canvas.addEventListener('pointercancel', onUp);
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 
+function selectMode(button, group) {
+  for (const option of document.querySelectorAll(group)) {
+    option.classList.toggle('on', option === button);
+    option.setAttribute?.('aria-pressed', String(option === button));
+  }
+}
 for (const b of document.querySelectorAll('#tools button')) b.onclick = () => {
   tool = b.dataset.tool; hintDone('tool');
-  document.querySelectorAll('#tools button').forEach(x => x.classList.toggle('on', x === b));
+  selectMode(b, '#tools button');
   if (tool === 'peel' && TOYS[toyName].wax) showToast('沿蜡壳表面滑动，把脆皮整片掀下来');
 };
 for (const b of document.querySelectorAll('#feel button')) b.onclick = () => {
   feelName = b.dataset.feel;
   applyFeel();
-  document.querySelectorAll('#feel button').forEach(x => x.classList.toggle('on', x === b));
+  selectMode(b, '#feel button');
 };
 
 /* ───────────────────────── 声音：贴耳立体声 ASMR + 温度声学 + 托盘碰撞 ───────────────────────── */
 const sfx = (() => {
   let ctx, squish, filter, noiseBuf, on = true;
-  let masterIn = null, presenceEQ = null, compressor = null, reverbConv = null, reverbGain = null, outGain = null, recDest = null;
+  let masterIn = null, presenceEQ = null, compressor = null, reverbConv = null, reverbGain = null, outGain = null;
   let tempPitch = 1.0, tempCut = 5200;
 
   const btn = document.getElementById('sound');
@@ -1187,6 +1189,7 @@ const sfx = (() => {
   const ICO_OFF = '<svg class="ico" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6"/><path d="M16 9l6 6"/></svg>';
   btn.onclick = () => {
     on = !on;
+    btn.setAttribute?.('aria-pressed', String(on));
     btn.innerHTML = on ? ICO_ON : ICO_OFF;
     if (!on && squish) squish.gain.value = 0;
     if (!on && fizzGain) { fizzGain.gain.cancelScheduledValues(0); fizzGain.gain.value = 0; }
@@ -1233,7 +1236,7 @@ const sfx = (() => {
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     noiseBuf = buf;
 
-    // 主控母线：presenceEQ（近场空气感）→ compressor（防削波）→ 干湿混响 → 扬声器 + 录屏流
+    // 主控母线：presenceEQ（近场空气感）→ compressor（防削波）→ 干湿混响 → 扬声器
     masterIn = ctx.createGain();
     presenceEQ = ctx.createBiquadFilter();
     presenceEQ.type = 'peaking';
@@ -1260,11 +1263,6 @@ const sfx = (() => {
     compressor.connect(outGain);
     compressor.connect(reverbConv).connect(reverbGain).connect(outGain);
     outGain.connect(ctx.destination);
-
-    try {
-      recDest = ctx.createMediaStreamDestination();
-      outGain.connect(recDest);
-    } catch { recDest = null; }
 
     const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
     filter = ctx.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.value = 600; filter.Q.value = 1.4;
@@ -1342,7 +1340,6 @@ const sfx = (() => {
       tempCut = Math.max(2600, Math.min(9200, 5200 - tn * 2600));
     },
     setAsmr(enabled) { PRO.asmrOn = enabled; applyAsmrBus(); },
-    getStream() { init(); return recDest ? recDest.stream : null; },
     slimePress() { init(); ctx.resume(); quietUntil = ctx.currentTime + 0.45; },
     slimeRelease() {
       if (!on || !ctx) return;
@@ -1368,7 +1365,7 @@ const sfx = (() => {
     revive() {
       try { if (ctx) ctx.close(); } catch (e) {}
       ctx = null; wet = null; squish = null; filter = null; quietUntil = 0;
-      masterIn = presenceEQ = compressor = reverbConv = reverbGain = outGain = recDest = null;
+      masterIn = presenceEQ = compressor = reverbConv = reverbGain = outGain = null;
       init(); if (ctx.state !== 'running') ctx.resume();
     },
     crack(count, snapped, pan = 0) {
@@ -4021,7 +4018,7 @@ function loadToy(name) {
   if (toy.bag) bagUpdate();
   if (toy.yolk) yolkReset();
 }
-// ── 首页：每只捏捏先各渲染一张缩略图，点卡片进去玩，“全部捏捏”回到首页 ──
+// ── 首页：每只捏捏先各渲染一张缩略图，点卡片进去玩 ──
 // 缩略图一张要算一秒左右（要建一遍蜡壳），捏捏多了以后不能再一口气全算完才显示页面：
 // 页面先出来，缩略图在首页上一张一张补；算好的存在浏览器里，下次打开直接用。
 const THUMB_KEY = 'nie-thumbs-' + (document.querySelector('script[type="module"]')?.textContent.length || 0);     // 代码一改，旧缩略图就作废
@@ -4104,7 +4101,7 @@ function hintDom() {
     const hi = E.hold.querySelector('i');
     if (k === 'holdS') { hi.textContent = '🤏'; hi.style.top = '-19px'; } else if (k === 'holdF') { hi.textContent = '👆'; hi.style.top = '-4px'; }      // 肥皂球要用“捏”，小手也换成捏的样子
     if ((k === 'tool' || HINT.tool) && E.btns[0].getBoundingClientRect) {
-      const r0 = E.btns[0].getBoundingClientRect(), r2 = E.btns[E.btns.length - 1].getBoundingClientRect(), vert = r2.top - r0.top > r2.left - r0.left;      // 电脑上手势栏是竖的（在左边），手机上是横的（在底部）
+      const r0 = E.btns[0].getBoundingClientRect(), r2 = E.btns[E.btns.length - 1].getBoundingClientRect(), vert = r2.top - r0.top > r2.left - r0.left;      // 电脑上手势栏是竖的（在左边），手机上也保持竖排
       const c = r => vert ? [r.right + 20, r.top + r.height / 2] : [r.left + r.width / 2, r.top - 20];
       let A = c(r0), B = c(r2); if (HINT.tool) A = B = c(E.btns.find(x => x.dataset.tool === HINT.tool).getBoundingClientRect());
       hintLine = { A, B, vert, one: !!HINT.tool };
@@ -4137,15 +4134,16 @@ document.getElementById('reset').onclick = () => {        // 重置：当前这�
   loadToy(toyName); homeCam();
   showToast('已复原为全新未碎状态');
 };
-document.getElementById('back').onclick = () => {
-  if (recorder.active) recorder.stop();
+// 微信版的返回入口由画布界面提供。
+const back = document.getElementById('back');
+if (back) back.onclick = () => {
   document.getElementById('diyDrawer').classList.remove('open');
   for (const f of fingers) scene.remove(f.mesh);
   fingers.length = 0; touches.clear(); controls.enabled = true;
   playing = false; document.body.classList.remove('playing'); hintStop();
 };
 
-// ───────────────────────── Pro 交互：冷藏温度 / 托盘材质 / ASMR / DIY 淋蜡工坊 / 一键录屏 ─────────────────────────
+// ───────────────────────── Pro 交互：冷藏温度 / 托盘材质 / ASMR / DIY 淋蜡工坊 ─────────────────────────
 function updateTempUi() {
   const badge = document.getElementById('tempBadge');
   const btn = document.getElementById('btnTemp');
@@ -4160,7 +4158,7 @@ function updateTempUi() {
     btn.classList.toggle('ice-on', PRO.tempMode === 'chilled');
     btn.classList.toggle('warm-on', PRO.tempMode === 'warm');
   }
-  if (lbl) lbl.textContent = PRO.tempMode === 'chilled' ? '冷藏中' : PRO.tempMode === 'warm' ? '已捂热' : '冷藏';
+  if (lbl) lbl.textContent = PRO.tempMode === 'chilled' ? '冷藏中' : PRO.tempMode === 'warm' ? '已捂热' : '室温';
   if (frost) frost.classList.toggle('chilled', PRO.tempMode === 'chilled' && PRO.tempC < 10);
 }
 
@@ -4206,6 +4204,8 @@ document.getElementById('btnAsmr').onclick = function () {
   sfx.wake();
   sfx.setAsmr(PRO.asmrOn);
   this.classList.toggle('on', PRO.asmrOn);
+  this.setAttribute?.('aria-pressed', String(PRO.asmrOn));
+  document.getElementById('asmrState').textContent = PRO.asmrOn ? '开启' : '关闭';
   showToast(PRO.asmrOn ? '贴耳立体声 ASMR 已开启（戴耳机效果最佳）' : '已切换标准音效');
 };
 
@@ -4306,29 +4306,6 @@ document.getElementById('diyChillPlay').onclick = () => {
   closeDiyStudio();
 };
 
-// 一键录制 3D + ASMR 立体声视频
-const recBtn = document.getElementById('btnRec');
-const recPill = document.getElementById('recPill');
-const recTime = document.getElementById('recTime');
-const recorder = createRecorder({
-  canvas,
-  getAudioStream: () => sfx.getStream(),
-  onStateChange: st => {
-    recBtn.classList.toggle('rec-on', !!st.active);
-    recPill.classList.toggle('on', !!st.active);
-    if (st.elapsed) recTime.textContent = st.elapsed;
-    if (st.error) showToast(st.error, 3200);
-    if (st.saving) showToast('正在封装 ASMR 视频...');
-    if (st.saved) {
-      if (st.saved.cancelled) showToast('已取消分享');
-      else if (st.saved.shared) showToast('已呼出系统分享，可直接保存到相册');
-      else showToast('视频已保存：' + st.saved.filename, 2600);
-    }
-  }
-});
-recBtn.onclick = () => { sfx.wake(); recorder.toggle(); };
-recPill.onclick = () => recorder.stop();
-
 makeThumbs();
 requestAnimationFrame(frame);
 window.__loaded = true;
@@ -4342,59 +4319,6 @@ window.__nie = { PRO, setTempMode, setTray, openDiyStudio, peelWaxAt, detachShar
   strip.id = 'toyStrip';
   strip.className = 'glass';
   strip.setAttribute('aria-label', '选择捏捏模型');
-  const css = document.createElement('style');
-  css.textContent = `
-    #toyStrip {
-      --tile:64px; position:fixed; z-index:9; left:50%; transform:translateX(-50%);
-      bottom:calc(12px + env(safe-area-inset-bottom)); width:min(776px, 100vw - 220px);
-      display:flex; gap:8px; padding:7px; border-radius:24px;
-      overflow-x:auto; overscroll-behavior-x:contain; touch-action:pan-x;
-      scrollbar-width:none; cursor:grab;
-    }
-    #toyStrip::-webkit-scrollbar {display:none}
-    body:not(.playing) #toyStrip, body.clean #toyStrip, body:has(#diyDrawer.open) #toyStrip {display:none}
-    #toyStrip button {
-      flex:0 0 var(--tile); height:var(--tile); border-radius:18px; padding:0;
-      background:#fff9fb center/cover no-repeat; border:2px solid transparent;
-      font-size:26px; transition:box-shadow .15s, transform .15s;
-    }
-    #toyStrip button[aria-pressed=true] {
-      border-color:white; box-shadow:0 0 0 2px #ed7298,0 3px 7px #ed72984d;
-      transform:translateY(-1px);
-    }
-    #toyStrip button:focus-visible {outline:2px solid #8464ce;outline-offset:2px}
-    #toyStrip.dragging, #toyStrip.dragging button {cursor:grabbing}
-    #bottom {bottom:calc(100px + env(safe-area-inset-bottom))}
-    #toast {bottom:calc(148px + env(safe-area-inset-bottom))}
-    @media(min-width:641px) and (max-width:960px) and (orientation:portrait){
-      #tools,#rightRail {top:50%;bottom:auto;transform:translateY(-50%)}
-      #toyStrip {width:calc(100vw - 32px)}
-    }
-    @media(max-width:640px) and (orientation:portrait){
-      #toyStrip {--tile:48px;width:calc(100vw - 16px);bottom:calc(6px + env(safe-area-inset-bottom));gap:6px;padding:5px;border-radius:20px}
-      #toyStrip button {border-radius:14px}
-      #tools {bottom:calc(70px + env(safe-area-inset-bottom));padding:3px;gap:3px}
-      #tools button {width:min(65px,21vw);height:42px;gap:1px;font-size:10px}
-      #tools button .ico {width:18px;height:18px}
-      #rightRail {bottom:calc(122px + env(safe-area-inset-bottom));padding:3px;gap:2px}
-      #rightRail button {height:30px;padding:0 6px;min-width:max-content}
-      #bottom {bottom:calc(164px + env(safe-area-inset-bottom))}
-      #feel {padding:3px}
-      #feel button {padding:5px 12px;font-size:11px}
-      #toast {bottom:calc(204px + env(safe-area-inset-bottom))}
-    }
-    @media(orientation:landscape) and (max-height:580px){
-      #tools,#rightRail {top:52%;bottom:auto;transform:translateY(-50%);flex-direction:column;padding:3px;gap:2px}
-      #tools {left:8px} #rightRail {right:8px;left:auto}
-      #tools button,#rightRail button {width:50px;min-width:0;height:min(9vh,44px);font-size:10px;gap:0;padding:0;flex-direction:column}
-      #tools button .ico,#rightRail button .ico {height:14px;width:14px}
-      #toyStrip {--tile:40px;bottom:calc(4px + env(safe-area-inset-bottom));padding:5px;gap:5px;width:calc(100vw - 152px)}
-      #toyStrip button {border-radius:12px}
-      #bottom {bottom:calc(60px + env(safe-area-inset-bottom))}
-      #feel {padding:2px} #feel button {padding:3px 8px;font-size:10px}
-    }
-  `;
-  document.head.append(css);
   document.body.append(strip);
   const icons = {sweetpotato:'🍠', pineapple:'🍞', peach:'🍑'};
   const buttons = cards.map(card => {
@@ -4414,6 +4338,7 @@ window.__nie = { PRO, setTempMode, setTray, openDiyStudio, peelWaxAt, detachShar
     return button;
   });
   function selectCard(card) {
+    stopMotion();
     const selected = cards.indexOf(card);
     buttons.forEach((button, i) => {
       const preview = cards[i].querySelector('.thumb').style.backgroundImage;
@@ -4430,30 +4355,90 @@ window.__nie = { PRO, setTempMode, setTray, openDiyStudio, peelWaxAt, detachShar
   new MutationObserver(() => {
     if (toyName === 'diy') selectCard(null);
   }).observe(diyDrawer, {attributes:true, attributeFilter:['class']});
-  // 触屏原生惯性滚动，鼠标拖动超过阈值时才捕获指针，避免误选。
-  let drag = null;
+  // 保留原生滚动位置供键盘聚焦和选中居中使用，仅在越界时偏移缩略图。
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let drag = null, frameId = 0, pull = 0;
+  function setPull(value) {
+    if (pull === value) return;
+    pull = value;
+    strip.style.setProperty('--pull', value + 'px');
+  }
+  function stopMotion() {
+    cancelAnimationFrame(frameId);
+    setPull(0);
+  }
+  function moveTo(x, max) {
+    const clamped = Math.min(max, Math.max(0, x));
+    strip.scrollLeft = clamped;
+    const excess = clamped - x;
+    setPull(reducedMotion.matches ? 0 : 52 * Math.tanh(excess / 120));
+  }
+  function coast(velocity, max) {
+    if (reducedMotion.matches) return;
+    let x = strip.scrollLeft, last = performance.now();
+    function tick(now) {
+      const dt = Math.max(0, Math.min(50, now - last));
+      last = now;
+      if (pull) {
+        setPull(pull * Math.exp(-dt / 75));
+        if (Math.abs(pull) < .4) setPull(0);
+      } else {
+        velocity *= Math.exp(-dt / 210);
+        x += velocity * dt;
+        moveTo(x, max);
+        if (x < 0 || x > max) {
+          // 撞到边缘时按剩余速度决定回弹幅度，避免高刷新率下只越界一两个像素。
+          moveTo(x + velocity * 55, max);
+          velocity = 0;
+        }
+      }
+      if (pull || Math.abs(velocity) > .025) frameId = requestAnimationFrame(tick);
+    }
+    frameId = requestAnimationFrame(tick);
+  }
   strip.onpointerdown = e => {
-    if (e.pointerType === 'mouse' && e.button === 0)
-      drag = {id:e.pointerId, x:e.clientX, start:strip.scrollLeft};
+    if (!e.isPrimary || e.button !== 0 || drag) return;
+    stopMotion();
+    strip.scrollTo({left:strip.scrollLeft, behavior:'instant'});
+    drag = {id:e.pointerId, x:e.clientX, lastX:e.clientX, time:e.timeStamp, speed:0,
+      start:strip.scrollLeft, max:strip.scrollWidth - strip.clientWidth, moved:false};
   };
   strip.onpointermove = e => {
-    if (drag?.id !== e.pointerId || !(e.buttons & 1)) return;
+    if (drag?.id !== e.pointerId) return;
     const distance = e.clientX - drag.x;
-    if (!strip.hasPointerCapture(e.pointerId)) {
+    if (!drag.moved) {
       if (Math.abs(distance) < 6) return;
+      drag.moved = true;
       strip.setPointerCapture(e.pointerId);
       strip.classList.add('dragging');
     }
-    strip.scrollLeft = drag.start - distance;
+    const dt = Math.max(1, e.timeStamp - drag.time);
+    const speed = (drag.lastX - e.clientX) / dt;
+    drag.speed = .35 * drag.speed + .65 * Math.max(-3, Math.min(3, speed));
+    drag.time = e.timeStamp;
+    drag.lastX = e.clientX;
+    moveTo(drag.start - distance, drag.max);
   };
-  strip.onpointerup = strip.onpointercancel = strip.onlostpointercapture = () => {
+  function release(e) {
+    if (drag?.id !== e.pointerId) return;
+    const {moved, time, speed, max} = drag;
     drag = null;
     strip.classList.remove('dragging');
-  };
+    if (moved) coast(e.type === 'pointerup' && e.timeStamp - time < 90 && !pull ? speed : 0, max);
+  }
+  strip.onpointerup = strip.onpointercancel = release;
+  strip.onlostpointercapture = e => { if (e.target === strip) release(e); };
+  strip.onpointerleave = e => { if (!drag?.moved) release(e); };
   strip.addEventListener('wheel', e => {
-    if (e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+    if (e.ctrlKey || drag) return;
     e.preventDefault();
-    strip.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 18 : 1);
+    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    const step = delta * (e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? strip.clientWidth : 1);
+    const prior = pull;
+    stopMotion();
+    const max = strip.scrollWidth - strip.clientWidth;
+    moveTo(strip.scrollLeft + step - (prior * step < 0 ? prior * 2 : 0), max);
+    if (pull) coast(0, max);
   }, {passive:false});
 }
 </script>
