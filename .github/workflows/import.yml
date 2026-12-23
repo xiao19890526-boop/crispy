@@ -1,0 +1,20 @@
+name: Import Crispy source
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.event.created
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Merge verified upstream revision
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch --no-tags https://github.com/liuhaobin350-afk/crispy-squishy-pro.git d7aca2c632f2c06f8f79adb06611ec5a4023bdda
+          git merge --allow-unrelated-histories --no-edit -m 'Import crispy-squishy-pro at d7aca2c' FETCH_HEAD
+          git push origin HEAD:main
