@@ -4334,6 +4334,128 @@ requestAnimationFrame(frame);
 window.__loaded = true;
 
 window.__nie = { PRO, setTempMode, setTray, openDiyStudio, peelWaxAt, detachShard, shDet, SO, NSO, FIZZ, get volScale() { return volScale; }, stain, knead, colDir, camera, controls, press, q, pos, vel, fingers, get activity() { return activity; }, N, substep, volumeAndGrad, get V0() { return V0; }, loadToy, advance, sfx, waxSt, WAX, shell, YOLK, SL, MCG, sp, sv, slimeStep, slimeSurface, slimeMesh, bondJ, get pairN() { return pairN; } };
+
+// 游戏内快速换款。沿用首页卡片、预览图和原有的 enterToy 初始化流程。
+{
+  const cards = [...document.querySelectorAll('#home .card[data-toy]')];
+  const strip = document.createElement('nav');
+  strip.id = 'toyStrip';
+  strip.className = 'glass';
+  strip.setAttribute('aria-label', '选择捏捏模型');
+  const css = document.createElement('style');
+  css.textContent = `
+    #toyStrip {
+      --tile:64px; position:fixed; z-index:9; left:50%; transform:translateX(-50%);
+      bottom:calc(12px + env(safe-area-inset-bottom)); width:min(776px, 100vw - 220px);
+      display:flex; gap:8px; padding:7px; border-radius:24px;
+      overflow-x:auto; overscroll-behavior-x:contain; touch-action:pan-x;
+      scrollbar-width:none; cursor:grab;
+    }
+    #toyStrip::-webkit-scrollbar {display:none}
+    body:not(.playing) #toyStrip, body.clean #toyStrip, body:has(#diyDrawer.open) #toyStrip {display:none}
+    #toyStrip button {
+      flex:0 0 var(--tile); height:var(--tile); border-radius:18px; padding:0;
+      background:#fff9fb center/cover no-repeat; border:2px solid transparent;
+      font-size:26px; transition:box-shadow .15s, transform .15s;
+    }
+    #toyStrip button[aria-pressed=true] {
+      border-color:white; box-shadow:0 0 0 2px #ed7298,0 3px 7px #ed72984d;
+      transform:translateY(-1px);
+    }
+    #toyStrip button:focus-visible {outline:2px solid #8464ce;outline-offset:2px}
+    #toyStrip.dragging, #toyStrip.dragging button {cursor:grabbing}
+    #bottom {bottom:calc(100px + env(safe-area-inset-bottom))}
+    #toast {bottom:calc(148px + env(safe-area-inset-bottom))}
+    @media(min-width:641px) and (max-width:960px) and (orientation:portrait){
+      #tools,#rightRail {top:50%;bottom:auto;transform:translateY(-50%)}
+      #toyStrip {width:calc(100vw - 32px)}
+    }
+    @media(max-width:640px) and (orientation:portrait){
+      #toyStrip {--tile:48px;width:calc(100vw - 16px);bottom:calc(6px + env(safe-area-inset-bottom));gap:6px;padding:5px;border-radius:20px}
+      #toyStrip button {border-radius:14px}
+      #tools {bottom:calc(70px + env(safe-area-inset-bottom));padding:3px;gap:3px}
+      #tools button {width:min(65px,21vw);height:42px;gap:1px;font-size:10px}
+      #tools button .ico {width:18px;height:18px}
+      #rightRail {bottom:calc(122px + env(safe-area-inset-bottom));padding:3px;gap:2px}
+      #rightRail button {height:30px;padding:0 6px;min-width:max-content}
+      #bottom {bottom:calc(164px + env(safe-area-inset-bottom))}
+      #feel {padding:3px}
+      #feel button {padding:5px 12px;font-size:11px}
+      #toast {bottom:calc(204px + env(safe-area-inset-bottom))}
+    }
+    @media(orientation:landscape) and (max-height:580px){
+      #tools,#rightRail {top:52%;bottom:auto;transform:translateY(-50%);flex-direction:column;padding:3px;gap:2px}
+      #tools {left:8px} #rightRail {right:8px;left:auto}
+      #tools button,#rightRail button {width:50px;min-width:0;height:min(9vh,44px);font-size:10px;gap:0;padding:0;flex-direction:column}
+      #tools button .ico,#rightRail button .ico {height:14px;width:14px}
+      #toyStrip {--tile:40px;bottom:calc(4px + env(safe-area-inset-bottom));padding:5px;gap:5px;width:calc(100vw - 152px)}
+      #toyStrip button {border-radius:12px}
+      #bottom {bottom:calc(60px + env(safe-area-inset-bottom))}
+      #feel {padding:2px} #feel button {padding:3px 8px;font-size:10px}
+    }
+  `;
+  document.head.append(css);
+  document.body.append(strip);
+  const icons = {sweetpotato:'🍠', pineapple:'🍞', peach:'🍑'};
+  const buttons = cards.map(card => {
+    const {toy, name} = card.dataset;
+    const button = document.createElement('button');
+    button.title = name;
+    button.setAttribute('aria-label', name);
+    button.setAttribute('aria-pressed','false');
+    if (icons[toy]) button.textContent = icons[toy];
+    else button.style.backgroundImage = 'url(wxapp/minigame/thumbs/' + toy + '.png)';
+    button.onclick = () => {
+      if (toy !== toyName) enterToy(card);
+      selectCard(card);
+    };
+    card.addEventListener('click', () => selectCard(card));
+    strip.append(button);
+    return button;
+  });
+  function selectCard(card) {
+    const selected = cards.indexOf(card);
+    buttons.forEach((button, i) => {
+      const preview = cards[i].querySelector('.thumb').style.backgroundImage;
+      if (preview && button.style.backgroundImage !== preview) {
+        button.style.backgroundImage = preview;
+        button.textContent = '';
+      }
+      button.setAttribute('aria-pressed', String(i === selected));
+    });
+    const active = buttons[selected];
+    if (active) strip.scrollTo({left:active.offsetLeft + (active.offsetWidth-strip.clientWidth)/2,
+      behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+  }
+  new MutationObserver(() => {
+    if (toyName === 'diy') selectCard(null);
+  }).observe(diyDrawer, {attributes:true, attributeFilter:['class']});
+  // 触屏原生惯性滚动，鼠标拖动超过阈值时才捕获指针，避免误选。
+  let drag = null;
+  strip.onpointerdown = e => {
+    if (e.pointerType === 'mouse' && e.button === 0)
+      drag = {id:e.pointerId, x:e.clientX, start:strip.scrollLeft};
+  };
+  strip.onpointermove = e => {
+    if (drag?.id !== e.pointerId || !(e.buttons & 1)) return;
+    const distance = e.clientX - drag.x;
+    if (!strip.hasPointerCapture(e.pointerId)) {
+      if (Math.abs(distance) < 6) return;
+      strip.setPointerCapture(e.pointerId);
+      strip.classList.add('dragging');
+    }
+    strip.scrollLeft = drag.start - distance;
+  };
+  strip.onpointerup = strip.onpointercancel = strip.onlostpointercapture = () => {
+    drag = null;
+    strip.classList.remove('dragging');
+  };
+  strip.addEventListener('wheel', e => {
+    if (e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    strip.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 18 : 1);
+  }, {passive:false});
+}
 </script>
 </body>
 </html>
