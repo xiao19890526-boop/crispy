@@ -15,6 +15,7 @@ wxapp/minigame/sounds/
 node_modules/
 
 # 只在本机有意义的文件
+.DS_Store
 wxapp/project.config.json
 wxapp/project.private.config.json
 wxapp/preview-qr.png

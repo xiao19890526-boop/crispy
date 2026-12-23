@@ -21,11 +21,9 @@
            box-shadow:0 8px 28px rgba(150,110,170,.16); }
   header { position:fixed; pointer-events:none; }
   header h1 { margin:0; font-size:24px; letter-spacing:2px; font-weight:800; }
-  header p { margin:4px 0 0; font-size:13px; opacity:.7; }
-  #topright { position:fixed; right:16px; top:16px; display:flex; gap:8px; align-items:center; }
+  #topright { position:fixed; display:flex; gap:8px; align-items:center; }
   button { font:inherit; color:inherit; cursor:pointer; border:none; }
   .pillbtn { height:38px; padding:0 14px; border-radius:999px; font-size:13px; }
-  .pillbtn.off { opacity:.6; }
   .icon { width:38px; height:38px; border-radius:50%; font-size:17px; }
   #tools button i { display:block; font-style:normal; line-height:1.1; }
   @media (prefers-reduced-motion:no-preference) {
@@ -36,15 +34,13 @@
     @keyframes pinchHand { 45% { transform:rotate(-12deg) scaleY(.75) } }
     @keyframes pressHand { 50% { transform:translateY(3px) scale(1.15,.8) } }
   }
-  .seg button.on { background:#fff; box-shadow:0 4px 14px rgba(255,120,160,.28); color:#e0527a; }
-  #bottom { position:fixed; left:0; right:0; bottom:16px; display:flex; flex-direction:column; align-items:center; gap:10px; pointer-events:none; }
+  #bottom { position:fixed; left:0; right:0; display:flex; align-items:center; pointer-events:none; }
   #bottom > * { pointer-events:auto; }
-  .seg { display:flex; gap:4px; padding:5px; border-radius:999px; }
-  .seg button { padding:8px 18px; border-radius:999px; background:transparent; font-size:13px; transition:.18s; }
+  .seg { display:flex; gap:4px; border-radius:999px; }
+  .seg button { border-radius:999px; background:transparent; transition:.18s; }
   /* 首页：选一只捏捏点进去 */
   #home { position:fixed; inset:0; overflow-y:auto; padding:56px 20px 40px; display:flex; flex-direction:column; align-items:center; }
   #home h1 { margin:0 0 34px; font-size:40px; letter-spacing:6px; font-weight:800; }
-  #home > p { margin:10px 0 26px; font-size:15px; opacity:.7; }
   #home section { width:100%; max-width:1040px; margin-bottom:40px; }
   #home h2 { margin:0 0 16px; font-size:20px; letter-spacing:2px; text-align:center; }
   #home h2 small { font-size:12px; font-weight:400; letter-spacing:0; opacity:.6; margin-left:8px; }
@@ -56,8 +52,6 @@
   .card .thumb { width:100%; aspect-ratio:1; border-radius:20px; background:rgba(255,255,255,.55) center/cover no-repeat;
                  display:flex; align-items:center; justify-content:center; font-size:64px; }
   .card b { margin-top:10px; font-size:15px; }
-  .card small { margin-top:3px; font-size:12px; opacity:.65; }
-  .card.soon { opacity:.5; }
   body:not(.playing) :is(header, #topright, #tools, #bottom, canvas#stage) { display:none; }
   body.playing #home { display:none; }
   header h1 { pointer-events:auto; }
@@ -89,7 +83,7 @@
     #home { padding:calc(34px + env(safe-area-inset-top)) 14px calc(30px + env(safe-area-inset-bottom)); }
     #home h1 { font-size:30px; margin-bottom:22px; }
     .grid, .grid.big { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
-    .card { padding:10px 10px 14px; border-radius:22px; } .card b { font-size:15px; margin-top:8px; } .card small { font-size:11px; }
+    .card { border-radius:22px; } .card b { margin-top:8px; }
   }
 </style>
 <link rel="stylesheet" href="css/pro.css">
@@ -1537,7 +1531,7 @@ for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListen
 for (const ev of ['contextmenu', 'selectstart', 'dragstart']) document.addEventListener(ev, e => e.preventDefault());
 canvas.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
 
-// 干净画面（录屏用）：点标题进入，点左上角退出
+// 纯净画面，点标题进入，点左上角退出
 document.getElementById('toyTitle').addEventListener('click', () => document.body.classList.add('clean'));
 document.getElementById('cleanExit').addEventListener('click', () => document.body.classList.remove('clean'));
 

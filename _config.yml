@@ -1,0 +1,11 @@
+# 网页使用 sounds.js 和 wxapp/minigame/thumbs 下的缩略图。
+# 宣传素材、源音频和离线版、小游戏的构建文件只保留在仓库中。
+exclude:
+  - docs/
+  - sounds/
+  - build-release.mjs
+  - wxapp/build/
+  - wxapp/project.config.example.json
+  - wxapp/minigame/game.json
+  - wxapp/minigame/share.jpg
+  - wxapp/minigame/share-timeline.jpg
